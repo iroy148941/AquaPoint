@@ -10,7 +10,7 @@ class User extends Authenticatable
     protected $hidden = ['password', 'remember_token'];
     protected $casts = ['password' => 'hashed'];
 
-    public function customerProfile() { return $this->hasOne(Customer::class); }
+    public function customer() { return $this->hasOne(Customer::class); }
 
     public function hasRole(string ...$roles): bool
     {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerImportController;
 use App\Http\Controllers\CustomerOrderController;
@@ -26,19 +27,20 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/', fn () => redirect()->route(match (auth()->user()->role) {
-        'owner' => 'dashboard', 'counter' => 'sales.create', 'customer' => 'customer.order', default => 'deliveries.index',
-    }))->name('home');
+   Route::get('/', fn () => redirect()->route(match (auth()->user()->role) {
+    'owner' => 'dashboard', 'counter' => 'sales.create', 'customer' => 'portal.index', default => 'deliveries.index',
+}))->name('home');
 
     // Customer only: see the store status, order, confirm, and follow their orders.
-    Route::middleware('role:customer')->group(function () {
-        Route::get('/order', [CustomerOrderController::class, 'create'])->name('customer.order');
-        Route::post('/order/review', [CustomerOrderController::class, 'review'])->name('customer.order.review');
-        Route::post('/order', [CustomerOrderController::class, 'store'])->name('customer.order.store');
-    });
+   Route::middleware('role:customer')->prefix('my')->name('portal.')->group(function () {
+    Route::get('/', [CustomerPortalController::class, 'index'])->name('index');
+    Route::post('/deliveries', [CustomerPortalController::class, 'store'])->name('store');
+    Route::post('/deliveries/{delivery}/cancel', [CustomerPortalController::class, 'cancel'])->name('cancel');
+});
 
     // Owner only: overview, reports, catalogue, stock items, accounts.
     Route::middleware('role:owner')->group(function () {
+        Route::get('/deliveries/latest', [DeliveryController::class, 'latest'])->name('deliveries.latest');
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
